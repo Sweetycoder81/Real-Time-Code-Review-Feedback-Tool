@@ -1,11 +1,38 @@
 const OpenAI = require('openai');
 
-const openai = new OpenAI({
+// Check if API key exists
+const hasApiKey = process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== 'your_openai_api_key_here';
+
+const openai = hasApiKey ? new OpenAI({
   apiKey: process.env.OPENAI_API_KEY
-});
+}) : null;
 
 async function analyzeCode(code, language = 'javascript') {
   try {
+    // Demo mode if no API key
+    if (!hasApiKey) {
+      console.log('⚠️  Running in DEMO mode - No OpenAI API key provided');
+      return {
+        summary: '⚠️ Demo Mode: Add your OpenAI API key to backend/.env for real AI analysis. This is sample feedback.',
+        quality: [
+          { line: 1, issue: 'Consider adding JSDoc comments for better documentation', severity: 'low' },
+          { line: 5, issue: 'Variable naming could be more descriptive', severity: 'medium' }
+        ],
+        security: [
+          { line: 3, issue: 'Potential SQL injection vulnerability - use parameterized queries', severity: 'high' }
+        ],
+        performance: [
+          { line: 10, suggestion: 'Consider using array methods like .map() instead of loops for better performance' }
+        ],
+        bestPractices: [
+          { line: 2, suggestion: 'Use const instead of let for variables that don\'t change' },
+          { line: 8, suggestion: 'Add error handling with try-catch blocks' }
+        ],
+        bugs: [
+          { line: 7, bug: 'Possible null reference - add null check before accessing property', severity: 'medium' }
+        ]
+      };
+    }
     const prompt = `You are an expert code reviewer. Analyze the following ${language} code and provide:
 1. Code quality issues
 2. Security vulnerabilities
